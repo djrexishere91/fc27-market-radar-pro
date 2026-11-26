@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "FC 27 Market Radar Pro (PC & Console)",
+  "version": "2.0.0",
+  "description": "Real-time EA Sports FC 27 Web App market radar for PC, PS5 & Xbox: live lowest BIN verification, auction & 59th-min snipe alerts, fodder index, and 5 languages (EN/IT/ES/FR/DE).",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "fc27-market-radar-pro@community.open",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://www.ea.com/ea-sports-fc/ultimate-team/web-app/*",
+    "https://www.ea.com/*/ea-sports-fc/ultimate-team/web-app/*",
+    "https://ea.com/ea-sports-fc/ultimate-team/web-app/*",
+    "https://ea.com/*/ea-sports-fc/ultimate-team/web-app/*",
+    "https://api.telegram.org/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.ea.com/ea-sports-fc/ultimate-team/web-app/*",
+        "https://www.ea.com/*/ea-sports-fc/ultimate-team/web-app/*",
+        "https://ea.com/ea-sports-fc/ultimate-team/web-app/*",
+        "https://ea.com/*/ea-sports-fc/ultimate-team/web-app/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "css": [
+        "radar.css"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "https://www.ea.com/ea-sports-fc/ultimate-team/web-app/*",
+        "https://www.ea.com/*/ea-sports-fc/ultimate-team/web-app/*",
+        "https://ea.com/ea-sports-fc/ultimate-team/web-app/*",
+        "https://ea.com/*/ea-sports-fc/ultimate-team/web-app/*"
+      ],
+      "js": [
+        "i18n.js",
+        "page_radar.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
