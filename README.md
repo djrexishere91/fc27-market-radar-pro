@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-PC%20%7C%20PS5%20%7C%20Xbox-00f5a0?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Opera%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox-00d9f5?style=flat-square" alt="Browsers" />
-  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20IT%20%7C%20ES%20%7C%20FR%20%7C%20DE-38bdf8?style=flat-square" alt="Languages" />
-  <img src="https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/static/v1?label=Platform&message=PC%20%7C%20PS5%20%7C%20Xbox&color=00f5a0&style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/static/v1?label=Browsers&message=Chrome%20%7C%20Opera%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox&color=00d9f5&style=flat-square" alt="Browsers" />
+  <img src="https://img.shields.io/static/v1?label=Languages&message=EN%20%7C%20IT%20%7C%20ES%20%7C%20FR%20%7C%20DE&color=38bdf8&style=flat-square" alt="Languages" />
+  <img src="https://img.shields.io/static/v1?label=License&message=MIT&color=94a3b8&style=flat-square" alt="License" />
 </p>
 
 ---
