@@ -54,17 +54,17 @@
 
 ### Chrome / Opera / Opera GX / Edge / Brave (Chromium)
 
-1. Download or clone this repository:
-   ```bash
-   git clone https://github.com/djrexishere91/fc27-market-radar-pro.git
-   ```
+1. **Download the extension (no Git needed!)**:
+   - 👉 **[Download ZIP (Latest Version)](https://github.com/djrexishere91/fc27-market-radar-pro/archive/refs/heads/main.zip)** *(or click the green **`<> Code`** button above → **`Download ZIP`**)*
+   - Extract (unzip) the downloaded `.zip` folder anywhere on your PC/Mac.
+   - *(Developers can also run `git clone https://github.com/djrexishere91/fc27-market-radar-pro.git`)*
 2. Open your browser's Extensions page:
    - **Chrome**: `chrome://extensions/`
    - **Opera / Opera GX**: `opera://extensions/`
    - **Edge**: `edge://extensions/`
    - **Brave**: `brave://extensions/`
 3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the `extension/` folder.
+4. Click **Load unpacked** and select the **`extension`** folder inside the extracted archive.
 5. Open the [EA Sports FC 27 Web App](https://www.ea.com/ea-sports-fc/ultimate-team/web-app/), log in, and click the **`FC RADAR`** pill in the bottom-right corner!
 
 ### Mozilla Firefox (v128+)
