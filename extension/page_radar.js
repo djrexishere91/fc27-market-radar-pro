@@ -712,11 +712,12 @@
       }
     }
 
-    // Controllo 2: 💎 CARTA RARA (pochi esemplari sul mercato PC: 2-4 copie totali con gap reale tra 1° e 2° BIN, no cap 15M!)
+    // Controllo 2: 💎 CARTA RARA (pochi esemplari sul mercato: 2-4 copie totali, listata da <10 min così non segnala carte invendute da 59 min!)
     if (
       !triggeredBinOrRare &&
       settings.enableRareCards &&
       cheapestBinCard &&
+      cheapestBinCard.expires >= 3000 &&
       cheapestBinCard.buyNowPrice <= maxBudgetBin &&
       cheapestBinCard.buyNowPrice >= Math.max(40000, settings.minCardValue) &&
       !alertedTradeIds.has(cheapestBinCard.tradeId) &&
