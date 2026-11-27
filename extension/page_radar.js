@@ -1449,11 +1449,17 @@
         btnEl.style.color = '#00f5a0';
       }
       addLog(`⭐ "${deal.name}" aggiunta in Obiettivi di mercato!`, 'good');
-      // Forza EA a invalidare la cache locale di Obiettivi di mercato (ItemPile.WATCH = 5) e rileggere dal server!
+      // Forza EA a invalidare TUTTE le cache locali delle pile (Watchlist può essere 5, 6, 7 o 8 a seconda della versione FC) e rileggere dal server!
       try {
-        const watchPile = window.ItemPile?.WATCH ?? 5;
         if (typeof window.repositories?.Item?.setDirty === 'function') {
-          window.repositories.Item.setDirty(watchPile);
+          [5, 6, 7, 8].forEach((p) => {
+            try { window.repositories.Item.setDirty(p); } catch (e) {}
+          });
+          if (window.ItemPile) {
+            Object.values(window.ItemPile).forEach((p) => {
+              try { window.repositories.Item.setDirty(p); } catch (e) {}
+            });
+          }
         }
         window.services?.Item?.requestWatchedItems?.().observe(undefined, () => {
           try {
@@ -1464,8 +1470,10 @@
               ? currentCtrl
               : currentCtrl?.getNavigationController?.();
             const top = nav?.getCurrentController?.();
-            if (top && typeof top.viewDidAppear === 'function') {
-              top.viewDidAppear();
+            if (top) {
+              if (typeof top._requestItems === 'function') top._requestItems();
+              else if (typeof top.viewWillAppear === 'function') top.viewWillAppear();
+              if (typeof top.viewDidAppear === 'function') top.viewDidAppear();
             }
           } catch (e) {}
         });
