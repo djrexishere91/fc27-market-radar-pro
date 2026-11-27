@@ -1195,7 +1195,7 @@
 
       // 4. Meta Gold (fino a 2 pagine = 42 aste) -> valuta SUBITO!
       if (settings.scanMetaGold && !abortFlag) {
-        const items = await fetchPages({ rarities: [1], minBuy: Math.max(15000, settings.minCardValue) }, 2);
+        const items = await fetchPages({ level: 'gold', minBuy: Math.max(15000, settings.minCardValue) }, 2);
         if (items === null) break;
         addLog(`Meta Gold lette: ${items.length}`, 'info');
         if (items.length > 0) await evaluateHighTierCandidates(items);
@@ -1233,10 +1233,10 @@
         }
       }
 
-      // 5. Radar Fodder (86-87 e 88-90) - Solo rarities: [1] senza level!
+      // 5. Radar Fodder (86-87 e 88-90) - Usa level: 'gold' (rarities: [1] restituisce 0 su EA FC 27!)
       if (settings.scanFodder && !abortFlag) {
         const max86_87 = Math.max(settings.fodder[86].maxBid, settings.fodder[87].maxBid);
-        const r2 = await queryMarket({ rarities: [1], minBid: 2500, maxBid: max86_87 });
+        const r2 = await queryMarket({ level: 'gold', minBid: 2500, maxBid: max86_87 });
         if (!handleApiStatus(r2.status)) break;
         evaluateFodderWaves(r2.items);
         await humanDelay();
@@ -1247,7 +1247,7 @@
             settings.fodder[89].maxBid,
             settings.fodder[90].maxBid
           );
-          const r3 = await queryMarket({ rarities: [1], minBid: 6500, maxBid: max88_90 });
+          const r3 = await queryMarket({ level: 'gold', minBid: 6500, maxBid: max88_90 });
           if (!handleApiStatus(r3.status)) break;
           evaluateFodderWaves(r3.items);
           await humanDelay();
@@ -1544,34 +1544,47 @@
 
   async function scanFodderThermometer() {
     if (!isWebAppReady()) {
-      addLog('⚠️ Accedi prima alla Web App per misurare il mercato PC.', 'warn');
+      addLog('⚠️ Log into the Web App first to measure live fodder prices.', 'warn');
       return;
     }
-    addLog('📊 Termometro Mercato PC: scansione Fodder 86–90 & IF in corso...', 'info');
-    const brackets = [
-      { key: 'if', opts: { rarities: [3], maxBuy: 16000 }, filter: (c) => c.rareflag === 3 },
-      { key: 86, opts: { rarities: [1], minBuy: 2000, maxBuy: 8000 }, filter: (c) => c.rating === 86 },
-      { key: 87, opts: { rarities: [1], minBuy: 4000, maxBuy: 12000 }, filter: (c) => c.rating === 87 },
-      { key: 88, opts: { rarities: [1], minBuy: 6500, maxBuy: 18000 }, filter: (c) => c.rating === 88 },
-      { key: 89, opts: { rarities: [1], minBuy: 11000, maxBuy: 28000 }, filter: (c) => c.rating === 89 },
-      { key: 90, opts: { rarities: [1], minBuy: 16000, maxBuy: 42000 }, filter: (c) => c.rating === 90 }
+    addLog(`📊 Live Fodder Index (${getPlatformBadge()}): scanning 86–90 & IF...`, 'info');
+    const foundByKey = { 86: [], 87: [], 88: [], 89: [], 90: [], if: [] };
+
+    const queries = [
+      { opts: { rarities: [3], maxBuy: 25000 }, isIf: true },
+      { opts: { level: 'gold', minBid: 2000, maxBuy: 9500 } },
+      { opts: { level: 'gold', minBid: 4500, maxBuy: 15000 } },
+      { opts: { level: 'gold', minBid: 7500, maxBuy: 23000 } },
+      { opts: { level: 'gold', minBid: 12000, maxBuy: 35000 } },
+      { opts: { level: 'gold', minBid: 18000, maxBuy: 55000 } }
     ];
 
-    for (const b of brackets) {
-      const res = await queryMarket(b.opts, 1);
+    for (const q of queries) {
+      const res = await queryMarket(q.opts, 1);
       if (!handleApiStatus(res.status)) break;
-      const bins = res.items.filter(b.filter).map((c) => c.buyNowPrice).filter((p) => p > 0).sort((a, b2) => a - b2);
-      if (bins.length > 0) {
-        const minBin = bins[0];
-        const prev = liveFodderPulse[b.key];
-        const baseBin = prev && Date.now() - prev.ts < 90 * 60 * 1000 ? prev.baseBin : minBin;
-        const pct = baseBin > 0 ? Math.round(((minBin - baseBin) / baseBin) * 100) : 0;
-        liveFodderPulse[b.key] = { minBin, baseBin, pct, ts: Date.now() };
+      for (const c of res.items) {
+        if (!(c.buyNowPrice > 0)) continue;
+        if (q.isIf && c.rareflag === 3) {
+          foundByKey.if.push(c.buyNowPrice);
+        } else if (!q.isIf && c.rating >= 86 && c.rating <= 90) {
+          foundByKey[c.rating].push(c.buyNowPrice);
+        }
       }
-      await sleep(1600);
+      await sleep(1400);
     }
 
-    addLog('✅ Termometro Mercato PC aggiornato!', 'good');
+    for (const k of [86, 87, 88, 89, 90, 'if']) {
+      const bins = foundByKey[k].sort((a, b) => a - b);
+      if (bins.length > 0) {
+        const minBin = bins[0];
+        const prev = liveFodderPulse[k];
+        const baseBin = prev && Date.now() - prev.ts < 90 * 60 * 1000 ? prev.baseBin : minBin;
+        const pct = baseBin > 0 ? Math.round(((minBin - baseBin) / baseBin) * 100) : 0;
+        liveFodderPulse[k] = { minBin, baseBin, pct, ts: Date.now() };
+      }
+    }
+
+    addLog(`✅ Live Fodder Index (${getPlatformBadge()}) updated!`, 'good');
     if (activeTab === 'fodder') renderFodderTab();
   }
 

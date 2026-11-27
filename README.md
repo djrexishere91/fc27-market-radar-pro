@@ -55,7 +55,7 @@
 ### Chrome / Opera / Opera GX / Edge / Brave (Chromium)
 
 1. **Download the ready-to-install ZIP (no Git needed!)**:
-   - 👉 **[Download for Chrome / Opera / Edge / Brave (v2.0.3)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.3-chrome-opera-edge-brave.zip)** *(or visit the [Releases page](https://github.com/djrexishere91/fc27-market-radar-pro/releases))*
+   - 👉 **[Download for Chrome / Opera / Edge / Brave (v2.0.4)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.4-chrome-opera-edge-brave.zip)** *(or visit the [Releases page](https://github.com/djrexishere91/fc27-market-radar-pro/releases))*
    - Extract (unzip) the downloaded `.zip` into a folder anywhere on your PC/Mac.
 2. Open your browser's Extensions page:
    - **Chrome**: `chrome://extensions/`
@@ -68,7 +68,7 @@
 
 ### Mozilla Firefox (v128+)
 
-1. 👉 **[Download for Firefox (v2.0.3)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.3-firefox.zip)** and unzip it.
+1. 👉 **[Download for Firefox (v2.0.4)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.4-firefox.zip)** and unzip it.
 2. Open `about:debugging#/runtime/this-firefox` in Firefox.
 3. Click **Load Temporary Add-on...** and select `manifest.json` inside the extracted folder.
 4. Open the EA Web App and log in.
