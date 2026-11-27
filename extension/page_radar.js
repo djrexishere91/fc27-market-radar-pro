@@ -1421,22 +1421,24 @@
   function startScanner() {
     if (isRunning) return;
     if (!isWebAppReady()) {
-      addLog('⚠️ Entra prima nella Web App (menu Ultimate Team), poi premi Avvia!', 'warn');
-      setStatus('warn', 'Accedi prima alla Web App');
+      addLog('⚠️ Log into the Web App first, then click Start!', 'warn');
+      setStatus('warn', t('statusReady'));
       return;
     }
     isRunning = true;
     abortFlag = false;
-    setStatus('active', 'Avvio radar...');
-    addLog('🚀 Radar avviato! Scansione mercato PC live...', 'good');
+    try { sessionStorage.setItem('fcrAutoResume', '1'); } catch (e) {}
+    setStatus('active', t('statusScanning'));
+    addLog(`🚀 Radar started (${getPlatformBadge()})!`, 'good');
     updateControlButton();
     runScanLoop();
   }
 
-  function stopScanner(newState = 'idle', label = 'In pausa') {
+  function stopScanner(newState = 'idle', label = '') {
     isRunning = false;
     abortFlag = true;
-    setStatus(newState, label);
+    try { sessionStorage.removeItem('fcrAutoResume'); } catch (e) {}
+    setStatus(newState, label || t('statusStopped'));
     updateControlButton();
   }
 
@@ -2532,5 +2534,29 @@
     setTimeout(() => syncTradeHistory(false), 8000);
     setInterval(() => syncTradeHistory(false), 60000);
     setInterval(() => verifyActiveDealsLive(), 8000);
+
+    // Auto-resume after F5 page reload if the radar was actively running in this tab
+    try {
+      if (sessionStorage.getItem('fcrAutoResume') === '1') {
+        let tries = 0;
+        const waitTimer = setInterval(() => {
+          tries++;
+          if (tries > 40 || sessionStorage.getItem('fcrAutoResume') !== '1') {
+            clearInterval(waitTimer);
+            return;
+          }
+          if (isWebAppReady() && !isRunning) {
+            clearInterval(waitTimer);
+            if (els.pill && els.panel && !els.panel.classList.contains('open')) {
+              els.pill.style.display = 'none';
+              els.panel.classList.add('open');
+              switchTab(activeTab);
+            }
+            addLog('🔄 Auto-resumed after page reload!', 'good');
+            startScanner();
+          }
+        }, 1500);
+      }
+    } catch (e) {}
   })();
 })();
