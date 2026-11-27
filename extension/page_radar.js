@@ -75,6 +75,7 @@
 
     // Anti-trap & 24h player blacklist
     onlyStablePrices: false,
+    ignoreHolo: true,
     blacklist: {},
 
     // Fodder & IF caps
@@ -908,6 +909,9 @@
   }
 
   function registerDeal(card, dealType, entryPrice, realFloor, netProfit, discountPct, supplyCount = 0, topBins = []) {
+    if (settings.ignoreHolo !== false && (card.isHolo || card.isFoil)) {
+      return;
+    }
     alertedTradeIds.add(card.tradeId);
 
     // Calcola il TETTO MAX OFFERTA SICURA (lascia sempre almeno minNetProfit E almeno 8% di cuscinetto anti-calo!)
@@ -2121,6 +2125,9 @@
         <button class="fcr-icon-btn" id="fcr-clear-ban" style="font-size:10px;padding:2px 6px;">${t('lblIgnored')} (${Object.keys(settings.blacklist || {}).length})</button>
       </div>
       <div class="fcr-row">
+        <label class="fcr-check"><input type="checkbox" id="s-ignoreHolo" ${settings.ignoreHolo !== false ? 'checked' : ''}/> ${t('lblIgnoreHolo')}</label>
+      </div>
+      <div class="fcr-row">
         <span>${t('lblExpires')}</span>
         <div style="display:flex;gap:4px;">
           <input class="fcr-input" style="width:60px" type="number" id="s-minExp" value="${settings.minExpiresSec}" />
@@ -2215,6 +2222,7 @@
       settings.enableBinSnipes = Boolean(els.body.querySelector('#s-bin59')?.checked);
       settings.enableRareCards = Boolean(els.body.querySelector('#s-rare')?.checked);
       settings.onlyStablePrices = Boolean(els.body.querySelector('#s-onlyStable')?.checked);
+      settings.ignoreHolo = Boolean(els.body.querySelector('#s-ignoreHolo')?.checked);
       settings.minExpiresSec = Math.max(20, parseInt(els.body.querySelector('#s-minExp').value, 10) || 60);
       settings.maxExpiresSec = Math.max(120, parseInt(els.body.querySelector('#s-maxExp').value, 10) || 420);
 
