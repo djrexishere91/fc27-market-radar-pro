@@ -301,10 +301,23 @@
     renderLog();
   }
 
+  let sharedAudioCtx = null;
+  let hasUserGesture = false;
+  window.addEventListener('pointerdown', () => { hasUserGesture = true; }, { once: true, capture: true });
+  window.addEventListener('keydown', () => { hasUserGesture = true; }, { once: true, capture: true });
+
   function playAlertSound(isBin = false) {
-    if (!settings.soundEnabled) return;
+    if (!settings.soundEnabled || !hasUserGesture) return;
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      const ctx = sharedAudioCtx;
       const now = ctx.currentTime;
       const notes = isBin ? [880, 1174, 1567] : [659, 880, 1046];
       notes.forEach((freq, idx) => {
@@ -453,12 +466,13 @@
           if (ev && ev.status === 200 && ev.data && Array.isArray(ev.data.items)) {
             const mapped = ev.data.items.map((it) => {
               const staticData = it._staticData || window.repositories?.Item?.getStaticDataByDefId?.(it.definitionId);
+              const cleanName = (s) => (s && s.trim() && s.trim() !== '---' ? s.trim() : '');
+              const fullName = `${cleanName(staticData?.firstName)} ${cleanName(staticData?.lastName)}`.trim();
               const name =
-                staticData?.name ||
-                staticData?.commonName ||
-                (staticData?.firstName || staticData?.lastName
-                  ? `${staticData.firstName || ''} ${staticData.lastName || ''}`.trim()
-                  : `Carta #${it.definitionId}`);
+                cleanName(staticData?.name) ||
+                cleanName(staticData?.commonName) ||
+                fullName ||
+                `Card #${it.definitionId}`;
 
               const baseId =
                 (typeof it.getBaseId === 'function' ? it.getBaseId() : 0) ||
@@ -568,21 +582,24 @@
       c.rareflag === card.rareflag &&
       Boolean(c.isFoil) === Boolean(card.isFoil);
 
-    const searchOpts = { maskedDefId: card.baseId || (card.defId & 0x00ffffff) };
-    if (card.rareflag) searchOpts.rarities = [card.rareflag];
+    let activeSearchOpts = { maskedDefId: card.baseId || (card.defId & 0x00ffffff) };
+    if (card.rareflag && card.rareflag !== 1) activeSearchOpts.rarities = [card.rareflag];
+    else if (card.rareflag === 1) activeSearchOpts.level = 'gold';
 
-    let res = await queryMarket(searchOpts);
+    let res = await queryMarket(activeSearchOpts);
     if (!handleApiStatus(res.status)) return null;
 
-    // Se con maskedDefId + rarities non trova la carta esatta (capita su Promo/Eroi/Icone),
-    // riprova solo con maskedDefId puro (card.defId & 0x00ffffff) senza rarities!
     if (res.items.filter(matchCard).length === 0) {
       await humanDelay();
       if (abortFlag) return null;
-      const pureBaseId = card.defId ? (card.defId & 0x00ffffff) : searchOpts.maskedDefId;
-      const fallbackRes = await queryMarket({ maskedDefId: pureBaseId });
+      const pureBaseId = card.defId ? (card.defId & 0x00ffffff) : activeSearchOpts.maskedDefId;
+      const fallbackOpts = { maskedDefId: pureBaseId };
+      const fallbackRes = await queryMarket(fallbackOpts);
       if (!handleApiStatus(fallbackRes.status)) return null;
-      if (fallbackRes.items.length > 0) res = fallbackRes;
+      if (fallbackRes.items.length > 0) {
+        res = fallbackRes;
+        activeSearchOpts = fallbackOpts;
+      }
     }
 
     // Rilevazione precisa OLO vs Normale:
@@ -646,17 +663,17 @@
     // Passo 1: chiede ad EA TUTTE le carte con maxBuy = realFloor - 1 step (non può mai saltare oltre un 87.500 o 33.000!)
     // Se EA restituisce ancora una pagina piena (>= 18), scende di -10% e ripete per trovare il fondo assoluto.
     if (res.items.length >= 5 && realFloor > 5000) {
-      for (let step = 0; step < 3 && !abortFlag; step++) {
+      for (let step = 0; step < 5 && !abortFlag; step++) {
         await humanDelay();
         if (abortFlag) break;
         const smallStep = realFloor >= 100000 ? 1000 : realFloor >= 50000 ? 500 : 250;
         const probeMax =
           step === 0
             ? roundToEaStep(realFloor - smallStep)
-            : roundToEaStep(Math.min(realFloor - smallStep, Math.floor(realFloor * 0.90)));
+            : roundToEaStep(Math.min(realFloor - smallStep, Math.floor(realFloor * 0.88)));
         if (probeMax <= 1000) break;
 
-        const resLower = await queryMarket({ ...searchOpts, maxBuy: probeMax });
+        const resLower = await queryMarket({ ...activeSearchOpts, maxBuy: probeMax });
         if (!handleApiStatus(resLower.status)) return null;
         const lowerMatches = resLower.items.filter(matchCard);
         for (const c of lowerMatches) {
@@ -665,16 +682,14 @@
         const lowerBinCards = lowerMatches.filter((c) => c.buyNowPrice > 0).sort((a, b) => a.buyNowPrice - b.buyNowPrice);
         if (lowerBinCards.length > 0) {
           realFloor = lowerBinCards[0].buyNowPrice;
-          if (resLower.items.length < 18) break; // Trovato il minimo assoluto su tutto il mercato PC!
+          if (resLower.items.length < 18) break;
         } else {
-          // Se passo 0 (realFloor - 1 step) ha dato 0 -> realFloor è matematicamente il minimo assoluto!
-          // Se passo >= 1 (salto -10%) ha dato 0 -> fa un controllo finale a realFloor - 1 step per non saltare nulla!
           if (step > 0) {
             await humanDelay();
             if (abortFlag) break;
             const exactCheck = roundToEaStep(realFloor - smallStep);
             if (exactCheck > probeMax) {
-              const resExact = await queryMarket({ ...searchOpts, maxBuy: exactCheck });
+              const resExact = await queryMarket({ ...activeSearchOpts, maxBuy: exactCheck });
               if (!handleApiStatus(resExact.status)) return null;
               const exactList = resExact.items.filter(matchCard);
               for (const c of exactList) {
