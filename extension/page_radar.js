@@ -1308,6 +1308,12 @@
     if (!isWebAppReady()) return;
     let changed = false;
 
+    if (manual && typeof window.repositories?.Item?.setDirty === 'function') {
+      [5, 6, 7, 8].forEach((p) => {
+        try { window.repositories.Item.setDirty(p); } catch (e) {}
+      });
+    }
+
     const readPile = (methodName, repoFallback) =>
       new Promise((resolve) => {
         const fn = window.services?.Item?.[methodName];
@@ -1318,7 +1324,7 @@
           resolve(Array.isArray(fallback) ? fallback : []);
           return;
         }
-        const timer = setTimeout(() => resolve([]), 5000);
+        const timer = setTimeout(() => resolve(null), 5000);
         try {
           fn.call(window.services.Item).observe(undefined, (obs, ev) => {
             clearTimeout(timer);
@@ -1326,9 +1332,8 @@
               ev?.response?.items ||
               ev?.data?.items ||
               (Array.isArray(ev?.response) ? ev.response : null) ||
-              (Array.isArray(ev?.data) ? ev.data : null) ||
-              [];
-            if (Array.isArray(items) && items.length > 0) {
+              (Array.isArray(ev?.data) ? ev.data : null);
+            if (Array.isArray(items)) {
               resolve(items);
             } else {
               const fallback = typeof window.repositories?.Item?.[repoFallback] === 'function'
@@ -1339,12 +1344,13 @@
           });
         } catch (e) {
           clearTimeout(timer);
-          resolve([]);
+          resolve(null);
         }
       });
 
     // 1. Legge Lista Trasferimenti (carte in vendita + carte vendute)
-    const transferItems = await readPile('requestTransferItems', 'getTransferItems');
+    const transferItemsRaw = await readPile('requestTransferItems', 'getTransferItems');
+    const transferItems = Array.isArray(transferItemsRaw) ? transferItemsRaw : [];
     for (const it of transferItems) {
       if (!it || !it.id || !(it.rating > 0)) continue;
       const bought = it.lastSalePrice || it._lastSalePrice || 0;
@@ -1389,12 +1395,32 @@
         rec.soldAt = Date.now();
         rec.netProfit = rec.boughtPrice > 0 ? Math.floor(soldPrice * 0.95) - rec.boughtPrice : 0;
         changed = true;
-        addLog(`💰 VENDUTO ${rec.name} (${rec.rating}) a ${fmt(soldPrice)} cr (Netto: ${rec.netProfit >= 0 ? '+' : ''}${fmt(rec.netProfit)})!`, 'good');
+        addLog(`💰 SOLD ${rec.name} (${rec.rating}) @ ${fmt(soldPrice)} (Net: ${rec.netProfit >= 0 ? '+' : ''}${fmt(rec.netProfit)})!`, 'good');
       }
     }
 
+    // 1B. Reconcile cards that were "IN_LISTA" but are no longer on Transfer List (sold & cleared or sent to club)
+    if (Array.isArray(transferItemsRaw)) {
+      const liveTransferIds = new Set(transferItems.map((it) => it && it.id).filter(Boolean));
+      tradeHistory = tradeHistory.filter((rec) => {
+        if (rec.status !== 'IN_LISTA') return true;
+        if (liveTransferIds.has(rec.itemId)) return true;
+        if (rec.listedPrice > 0) {
+          rec.soldPrice = rec.listedPrice;
+          rec.status = 'VENDUTO';
+          rec.soldAt = Date.now();
+          rec.netProfit = rec.boughtPrice > 0 ? Math.floor(rec.listedPrice * 0.95) - rec.boughtPrice : 0;
+          changed = true;
+          return true;
+        }
+        changed = true;
+        return false;
+      });
+    }
+
     // 2. Legge Oggetti Osservati/Vinti (cattura subito il prezzo esatto di vittoria asta!)
-    const watchedItems = await readPile('requestWatchedItems', 'getWatchedItems');
+    const watchedItemsRaw = await readPile('requestWatchedItems', 'getWatchedItems');
+    const watchedItems = Array.isArray(watchedItemsRaw) ? watchedItemsRaw : [];
     for (const it of watchedItems) {
       if (!it || !it.id || !(it.rating > 0)) continue;
       const auction = it._auction || {};
