@@ -1449,8 +1449,12 @@
         btnEl.style.color = '#00f5a0';
       }
       addLog(`⭐ "${deal.name}" aggiunta in Obiettivi di mercato!`, 'good');
-      // Aggiorna la pila degli osservati e ricarica la schermata Obiettivi di mercato se sei già lì sopra!
+      // Forza EA a invalidare la cache locale di Obiettivi di mercato (ItemPile.WATCH = 5) e rileggere dal server!
       try {
+        const watchPile = window.ItemPile?.WATCH ?? 5;
+        if (typeof window.repositories?.Item?.setDirty === 'function') {
+          window.repositories.Item.setDirty(watchPile);
+        }
         window.services?.Item?.requestWatchedItems?.().observe(undefined, () => {
           try {
             const appMain = window.getAppMain?.();
@@ -1517,7 +1521,12 @@
         if (resp.ok) {
           return markSuccess();
         }
-        addLog(`⚠️ Watchlist EA status ${resp.status} per "${deal.name}".`, 'warn');
+        let errTxt = '';
+        try {
+          errTxt = (await resp.text()).replace(/\s+/g, ' ').slice(0, 90);
+        } catch (e) {}
+        addLog(`⚠️ Watchlist EA ${resp.status} (${deal.name})${errTxt ? ` ${errTxt}` : ''} — opening card!`, 'warn');
+        openCardInTransferMarket(deal);
         return;
       }
     } catch (e) {}
