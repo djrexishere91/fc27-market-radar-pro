@@ -1736,6 +1736,34 @@
       .join('');
   }
 
+  function saveDealsToSession() {
+    try {
+      const slim = deals.slice(0, 30).map((d) => {
+        const copy = { ...d };
+        delete copy.rawEntity;
+        return copy;
+      });
+      sessionStorage.setItem('fcrSavedDeals', JSON.stringify(slim));
+    } catch (e) {}
+  }
+
+  function restoreDealsFromSession() {
+    try {
+      const raw = sessionStorage.getItem('fcrSavedDeals');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      const now = Date.now();
+      deals = parsed.filter((d) => {
+        if (!d || !d.tradeId) return false;
+        if (d.dealType === 'BIN') return now - (d.foundAt || 0) < 90 * 1000;
+        if (d.dealType === 'RARA') return now - (d.foundAt || 0) < 180 * 1000;
+        return (d.expiresAt || 0) > now;
+      });
+      deals.forEach((d) => alertedTradeIds.add(d.tradeId));
+    } catch (e) {}
+  }
+
   function renderDeals() {
     if (!els.body || activeTab !== 'deals') return;
 
@@ -1748,6 +1776,7 @@
       if (d.dealType === 'RARA') return now - d.foundAt < 180 * 1000;
       return d.expiresAt > now;
     });
+    saveDealsToSession();
 
     if (deals.length === 0) {
       els.body.innerHTML = `
@@ -2460,6 +2489,7 @@
   (async function init() {
     await loadSettings();
     await loadHistory();
+    restoreDealsFromSession();
     if (document.body) mountUI();
     else window.addEventListener('DOMContentLoaded', mountUI);
 

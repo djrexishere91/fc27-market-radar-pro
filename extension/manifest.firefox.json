@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FC 27 Market Radar Pro (PC & Console)",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "Real-time EA Sports FC 27 Web App market radar for PC, PS5 & Xbox: live lowest BIN verification, auction & 59th-min snipe alerts, fodder index, and 5 languages (EN/IT/ES/FR/DE).",
   "icons": {
     "16": "icons/icon16.png",
