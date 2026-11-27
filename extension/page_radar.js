@@ -532,6 +532,12 @@
     return true;
   }
 
+  function isFreshlyListed(expires, maxAgeSec = 600) {
+    if (!expires || expires <= 0) return false;
+    const durations = [3600, 10800, 21600, 43200, 86400, 259200];
+    return durations.some((d) => expires <= d && expires >= d - maxAgeSec);
+  }
+
   function roundToEaStep(price) {
     if (price <= 1000) return Math.max(200, Math.floor(price / 50) * 50);
     if (price <= 10000) return Math.floor(price / 100) * 100;
@@ -697,7 +703,7 @@
       settings.enableBinSnipes &&
       cheapestBinCard &&
       cheapestBinCard.buyNowPrice <= maxBudgetBin &&
-      cheapestBinCard.expires >= 3000 &&
+      isFreshlyListed(cheapestBinCard.expires, 600) &&
       !alertedTradeIds.has(cheapestBinCard.tradeId) &&
       secondBin >= settings.minCardValue &&
       thirdBin > 0 &&
@@ -717,7 +723,7 @@
       !triggeredBinOrRare &&
       settings.enableRareCards &&
       cheapestBinCard &&
-      cheapestBinCard.expires >= 3000 &&
+      isFreshlyListed(cheapestBinCard.expires, 600) &&
       cheapestBinCard.buyNowPrice <= maxBudgetBin &&
       cheapestBinCard.buyNowPrice >= Math.max(40000, settings.minCardValue) &&
       !alertedTradeIds.has(cheapestBinCard.tradeId) &&
@@ -861,7 +867,7 @@
       if (
         settings.enableBinSnipes &&
         card.buyNowPrice > 0 &&
-        card.expires >= 3180 &&
+        isFreshlyListed(card.expires, 420) &&
         !alertedTradeIds.has(card.tradeId) &&
         floorInfo.secondBin >= settings.minCardValue &&
         floorInfo.thirdBin > 0 &&
@@ -1218,7 +1224,7 @@
         if (pick.opts.maxBuy >= 15000) {
           const res59 = await queryMarket(pick.opts, 1);
           if (!handleApiStatus(res59.status)) break;
-          const freshBins = res59.items.filter((c) => c.buyNowPrice > 0 && c.expires >= 3000);
+          const freshBins = res59.items.filter((c) => c.buyNowPrice > 0 && isFreshlyListed(c.expires, 600));
           if (freshBins.length > 0) {
             addLog(`⚡ 59° min (${pick.label} ≤${fmt(pick.opts.maxBuy)}): ${freshBins.length} fresche`, 'info');
             await evaluateHighTierCandidates(freshBins);
