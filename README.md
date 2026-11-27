@@ -54,24 +54,23 @@
 
 ### Chrome / Opera / Opera GX / Edge / Brave (Chromium)
 
-1. **Download the extension (no Git needed!)**:
-   - 👉 **[Download ZIP (Latest Version)](https://github.com/djrexishere91/fc27-market-radar-pro/archive/refs/heads/main.zip)** *(or click the green **`<> Code`** button above → **`Download ZIP`**)*
-   - Extract (unzip) the downloaded `.zip` folder anywhere on your PC/Mac.
-   - *(Developers can also run `git clone https://github.com/djrexishere91/fc27-market-radar-pro.git`)*
+1. **Download the ready-to-install ZIP (no Git needed!)**:
+   - 👉 **[Download for Chrome / Opera / Edge / Brave (v2.0.0)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.0-chrome-opera-edge-brave.zip)** *(or visit the [Releases page](https://github.com/djrexishere91/fc27-market-radar-pro/releases))*
+   - Extract (unzip) the downloaded `.zip` into a folder anywhere on your PC/Mac.
 2. Open your browser's Extensions page:
    - **Chrome**: `chrome://extensions/`
    - **Opera / Opera GX**: `opera://extensions/`
    - **Edge**: `edge://extensions/`
    - **Brave**: `brave://extensions/`
 3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the **`extension`** folder inside the extracted archive.
+4. Click **Load unpacked** and select the extracted folder.
 5. Open the [EA Sports FC 27 Web App](https://www.ea.com/ea-sports-fc/ultimate-team/web-app/), log in, and click the **`FC RADAR`** pill in the bottom-right corner!
 
 ### Mozilla Firefox (v128+)
 
-1. Copy `extension/manifest.firefox.json` over `extension/manifest.json` (backing up the Chromium manifest if needed).
+1. 👉 **[Download for Firefox (v2.0.0)](https://github.com/djrexishere91/fc27-market-radar-pro/releases/latest/download/fc27-market-radar-pro-v2.0.0-firefox.zip)** and unzip it.
 2. Open `about:debugging#/runtime/this-firefox` in Firefox.
-3. Click **Load Temporary Add-on...** and select `extension/manifest.json`.
+3. Click **Load Temporary Add-on...** and select `manifest.json` inside the extracted folder.
 4. Open the EA Web App and log in.
 
 ---
